@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mirakl - AI Background Transformer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --secondary: #8b5cf6;
+            --accent: #f59e0b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-dark: #0a0a0a;
+            --bg-card: #171717;
+            --bg-elevated: #262626;
+            --text-primary: #fafafa;
+            --text-secondary: #a3a3a3;
+            --text-muted: #737373;
+            --border: #404040;
+            --mirakl-gradient: linear-gradient(135deg, #10b981 0%, #8b5cf6 50%, #f59e0b 100%);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.1) 0%, transparent 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: var(--mirakl-gradient);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+
+        .logo-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: var(--mirakl-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-subtitle {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .header-badges {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .badge {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 0.4rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+
+        .badge.live {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .badge.live::before {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background: var(--success);
+            border-radius: 50%;
+            margin-right: 6px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .main {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            background: var(--mirakl-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .workspace {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 1200px) {
+            .workspace { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-body { padding: 1.5rem; }
+
+        /* Image Selection */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .image-item {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+            position: relative;
+            background: var(--bg-elevated);
+        }
+
+        .image-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-item:hover {
+            transform: scale(1.03);
+            border-color: var(--border);
+        }
+
+        .image-item.selected {
+            border-color: var(--primary);
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.3);
+        }
+
+        .image-item.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 26px;
+            height: 26px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .image-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0,0,0,0.85));
+            padding: 1.5rem 0.5rem 0.5rem;
+            font-size: 0.7rem;
+            color: white;
+        }
+
+        /* Background Presets */
+        .presets-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .presets-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .presets-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.5rem;
+        }
+
+        .preset-item {
+            aspect-ratio: 1;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preset-item:hover {
+            transform: scale(1.05);
+        }
+
+        .preset-item.selected {
+            border-color: var(--secondary);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .preset-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preset-solid {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.65rem;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Comparison View */
+        .comparison-section {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .comparison-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .comparison-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .comparison-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            position: relative;
+        }
+
+        .comparison-panel {
+            background: var(--bg-dark);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .comparison-label {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            padding: 0.3rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            z-index: 10;
+        }
+
+        .comparison-image {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: contain;
+            background: repeating-conic-gradient(#333 0% 25%, #222 0% 50%) 50% / 20px 20px;
+        }
+
+        .comparison-arrow {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 50px;
+            height: 50px;
+            background: var(--mirakl-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            z-index: 20;
+        }
+
+        /* Quality Slider */
+        .quality-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .quality-options {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .quality-option {
+            flex: 1;
+            padding: 0.75rem;
+            background: var(--bg-elevated);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .quality-option:hover {
+            background: var(--bg-dark);
+        }
+
+        .quality-option.selected {
+            border-color: var(--primary);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .quality-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .quality-desc {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Processing */
+        .processing-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 10, 10, 0.95);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .processing-overlay.active {
+            display: flex;
+        }
+
+        .processing-animation {
+            width: 120px;
+            height: 120px;
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .processing-ring {
+            position: absolute;
+            inset: 0;
+            border: 4px solid var(--bg-elevated);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .processing-ring:nth-child(2) {
+            inset: 15px;
+            border-top-color: var(--secondary);
+            animation-direction: reverse;
+            animation-duration: 0.8s;
+        }
+
+        .processing-ring:nth-child(3) {
+            inset: 30px;
+            border-top-color: var(--accent);
+            animation-duration: 0.6s;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .processing-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .processing-stage {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.5rem;
+        }
+
+        .processing-progress {
+            width: 280px;
+            height: 8px;
+            background: var(--bg-elevated);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .processing-bar {
+            height: 100%;
+            background: var(--mirakl-gradient);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.85rem 1.75rem;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--mirakl-gradient);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .btn-secondary {
+            background: var(--bg-elevated);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            padding: 0.6rem 1rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-dark);
+            color: var(--text-primary);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .metrics-card {
+            background: var(--bg-elevated);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .metrics-title {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .metrics-value {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .metrics-subtitle {
+            font-size: 0.75rem;
+            color: var(--success);
+            margin-top: 0.25rem;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.85rem;
+        }
+
+        .stat-label { color: var(--text-muted); }
+        .stat-value { font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+        /* History */
+        .history-item {
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg-dark);
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+        }
+
+        .history-thumb {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .history-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .history-info { flex: 1; }
+        .history-name { font-size: 0.8rem; font-weight: 500; margin-bottom: 0.25rem; }
+        .history-meta { font-size: 0.7rem; color: var(--text-muted); }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-icon { font-size: 1.5rem; }
+        .toast-title { font-size: 0.9rem; font-weight: 600; }
+        .toast-message { font-size: 0.75rem; color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <div class="logo-icon">🎨</div>
+                <div>
+                    <div class="logo-text">Mirakl</div>
+                    <div class="logo-subtitle">Background Transformer</div>
+                </div>
+            </div>
+            <div class="header-badges">
+                <span class="badge live">Demo Live</span>
+                <span class="badge">Segment Anything</span>
+                <span class="badge">AI Background Removal</span>
+                <span class="badge">Marketplace Ready</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="hero">
+            <h1>🖼️ AI Background Transformer</h1>
+            <p>Remove cluttered backgrounds and create clean, marketplace-ready product shots automatically</p>
+        </div>
+
+        <div class="workspace">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">📦 Select Product Image</h3>
+                    <span style="font-size: 0.75rem; color: var(--text-muted);">Click to select</span>
+                </div>
+                <div class="card-body">
+                    <div class="image-grid" id="imageGrid"></div>
+
+                    <div class="presets-section">
+                        <div class="presets-label">
+                            <span>🎨 Background Style</span>
+                        </div>
+                        <div class="presets-grid" id="presetsGrid"></div>
+                    </div>
+
+                    <div class="quality-section">
+                        <div class="presets-label">
+                            <span>⚙️ Output Quality</span>
+                        </div>
+                        <div class="quality-options">
+                            <div class="quality-option" onclick="selectQuality('standard')">
+                                <div class="quality-name">Standard</div>
+                                <div class="quality-desc">1024 × 1024</div>
+                            </div>
+                            <div class="quality-option selected" onclick="selectQuality('high')">
+                                <div class="quality-name">High</div>
+                                <div class="quality-desc">2048 × 2048</div>
+                            </div>
+                            <div class="quality-option" onclick="selectQuality('ultra')">
+                                <div class="quality-name">Ultra</div>
+                                <div class="quality-desc">4096 × 4096</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" id="transformBtn" onclick="transformBackground()" disabled>
+                        <span>✨</span> Transform Background
+                    </button>
+
+                    <div class="comparison-section" id="comparisonSection" style="display: none;">
+                        <div class="comparison-header">
+                            <span class="comparison-title">📸 Before / After Comparison</span>
+                        </div>
+                        <div class="comparison-container">
+                            <div class="comparison-panel">
+                                <span class="comparison-label">Original</span>
+                                <img id="beforeImage" class="comparison-image" src="" alt="Before">
+                            </div>
+                            <div class="comparison-arrow">→</div>
+                            <div class="comparison-panel">
+                                <span class="comparison-label" style="background: var(--primary);">Transformed</span>
+                                <img id="afterImage" class="comparison-image" src="" alt="After">
+                            </div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary" onclick="downloadImage('png')">📥 Download PNG</button>
+                            <button class="btn btn-secondary" onclick="downloadImage('jpg')">📥 Download JPG</button>
+                            <button class="btn btn-secondary" onclick="retryTransform()">🔄 Try Different BG</button>
+                            <button class="btn btn-secondary" onclick="addToCatalog()">📋 Add to Catalog</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">📊 Transform Metrics</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="metrics-card">
+                            <div class="metrics-title">Edge Quality Score</div>
+                            <div class="metrics-value" id="edgeScore">—</div>
+                            <div class="metrics-subtitle" id="edgeSubtitle">Select an image to transform</div>
+                        </div>
+
+                        <div style="margin-top: 1rem;">
+                            <div class="stat-row">
+                                <span class="stat-label">Processing Time</span>
+                                <span class="stat-value" id="procTime">—</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Segmentation Model</span>
+                                <span class="stat-value">SAM v2</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Mask Accuracy</span>
+                                <span class="stat-value" id="maskAccuracy">—</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">Output Resolution</span>
+                                <span class="stat-value" id="outputRes">2048×2048</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">File Size Reduction</span>
+                                <span class="stat-value" id="sizeReduction">—</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">🕐 Recent Transforms</h3>
+                    </div>
+                    <div class="card-body" id="historyPanel">
+                        <div style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 1rem;">
+                            No transforms yet
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">💡 Marketplace Guidelines</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.7;">
+                            <p style="margin-bottom: 0.75rem;">✅ <strong>Amazon:</strong> Pure white (#FFFFFF) background</p>
+                            <p style="margin-bottom: 0.75rem;">✅ <strong>eBay:</strong> White or light gray preferred</p>
+                            <p style="margin-bottom: 0.75rem;">✅ <strong>Zalando:</strong> Light neutral backgrounds</p>
+                            <p>✅ <strong>Mirakl:</strong> Platform-specific optimization</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div class="processing-overlay" id="processingOverlay">
+        <div class="processing-animation">
+            <div class="processing-ring"></div>
+            <div class="processing-ring"></div>
+            <div class="processing-ring"></div>
+        </div>
+        <div class="processing-text">Transforming Background...</div>
+        <div class="processing-stage" id="processingStage">Initializing segmentation model...</div>
+        <div class="processing-progress">
+            <div class="processing-bar" id="processingBar"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">
+        <span class="toast-icon">✅</span>
+        <div class="toast-content">
+            <div class="toast-title" id="toastTitle">Success!</div>
+            <div class="toast-message" id="toastMessage">Background transformed</div>
+        </div>
+    </div>
+
+    <script>
+        // Sample product images
+        const productImages = [
+            { id: 1, name: 'Leather Handbag', url: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=400', category: 'Bags' },
+            { id: 2, name: 'Wireless Headphones', url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400', category: 'Electronics' },
+            { id: 3, name: 'Running Shoes', url: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=400', category: 'Footwear' },
+            { id: 4, name: 'Wrist Watch', url: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400', category: 'Accessories' },
+            { id: 5, name: 'Sunglasses', url: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=400', category: 'Eyewear' },
+            { id: 6, name: 'Perfume Bottle', url: 'https://images.unsplash.com/photo-1541643600914-78b084683601?w=400', category: 'Beauty' },
+            { id: 7, name: 'Camera Lens', url: 'https://images.unsplash.com/photo-1617005082133-548c4dd27f35?w=400', category: 'Electronics' },
+            { id: 8, name: 'Sneakers', url: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400', category: 'Footwear' }
+        ];
+
+        // Background presets
+        const backgroundPresets = [
+            { id: 1, name: 'Pure White', color: '#ffffff', type: 'solid' },
+            { id: 2, name: 'Light Gray', color: '#f5f5f5', type: 'solid' },
+            { id: 3, name: 'Soft Beige', color: '#f5f0e6', type: 'solid' },
+            { id: 4, name: 'Studio', url: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=200', type: 'gradient' },
+            { id: 5, name: 'Marble', url: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200', type: 'texture' },
+            { id: 6, name: 'Lifestyle', url: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=200', type: 'scene' }
+        ];
+
+        let selectedImage = null;
+        let selectedPreset = backgroundPresets[0];
+        let selectedQuality = 'high';
+        let transformHistory = [];
+
+        function init() {
+            renderImageGrid();
+            renderPresets();
+        }
+
+        function renderImageGrid() {
+            const grid = document.getElementById('imageGrid');
+            grid.innerHTML = productImages.map(img => `
+                <div class="image-item" onclick="selectImage(${img.id})" id="img-${img.id}">
+                    <img src="${img.url}" alt="${img.name}">
+                    <div class="image-label">${img.name}</div>
+                </div>
+            `).join('');
+        }
+
+        function renderPresets() {
+            const grid = document.getElementById('presetsGrid');
+            grid.innerHTML = backgroundPresets.map(preset => `
+                <div class="preset-item ${preset.id === 1 ? 'selected' : ''}" onclick="selectPreset(${preset.id})" id="preset-${preset.id}">
+                    ${preset.type === 'solid' 
+                        ? `<div class="preset-solid" style="background: ${preset.color}; width: 100%; height: 100%;">${preset.name}</div>`
+                        : `<img src="${preset.url}" alt="${preset.name}">`
+                    }
+                </div>
+            `).join('');
+        }
+
+        function selectImage(id) {
+            document.querySelectorAll('.image-item').forEach(item => item.classList.remove('selected'));
+            document.getElementById(`img-${id}`).classList.add('selected');
+            selectedImage = productImages.find(img => img.id === id);
+            document.getElementById('transformBtn').disabled = false;
+            document.getElementById('comparisonSection').style.display = 'none';
+        }
+
+        function selectPreset(id) {
+            document.querySelectorAll('.preset-item').forEach(item => item.classList.remove('selected'));
+            document.getElementById(`preset-${id}`).classList.add('selected');
+            selectedPreset = backgroundPresets.find(p => p.id === id);
+        }
+
+        function selectQuality(quality) {
+            selectedQuality = quality;
+            document.querySelectorAll('.quality-option').forEach(opt => opt.classList.remove('selected'));
+            event.currentTarget.classList.add('selected');
+            
+            const resolutions = { standard: '1024×1024', high: '2048×2048', ultra: '4096×4096' };
+            document.getElementById('outputRes').textContent = resolutions[quality];
+        }
+
+        function transformBackground() {
+            if (!selectedImage) return;
+
+            const overlay = document.getElementById('processingOverlay');
+            const bar = document.getElementById('processingBar');
+            const stage = document.getElementById('processingStage');
+
+            overlay.classList.add('active');
+
+            const stages = [
+                'Initializing segmentation model...',
+                'Detecting product boundaries...',
+                'Generating pixel-perfect mask...',
+                'Refining edge details...',
+                'Applying background style...',
+                'Optimizing for marketplace...',
+                'Finalizing output...'
+            ];
+
+            let progress = 0;
+            let stageIndex = 0;
+
+            const interval = setInterval(() => {
+                progress += Math.random() * 12 + 5;
+                if (progress > 100) progress = 100;
+                bar.style.width = progress + '%';
+
+                const newStage = Math.floor((progress / 100) * stages.length);
+                if (newStage !== stageIndex && newStage < stages.length) {
+                    stageIndex = newStage;
+                    stage.textContent = stages[stageIndex];
+                }
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        overlay.classList.remove('active');
+                        showResults();
+                    }, 500);
+                }
+            }, 100);
+        }
+
+        function showResults() {
+            const comparison = document.getElementById('comparisonSection');
+            const beforeImg = document.getElementById('beforeImage');
+            const afterImg = document.getElementById('afterImage');
+
+            beforeImg.src = selectedImage.url;
+            
+            // For demo, we'll use the same image with a filter effect
+            // In production, this would be the actual transformed image
+            afterImg.src = selectedImage.url;
+            afterImg.style.filter = 'contrast(1.05) brightness(1.02)';
+            
+            if (selectedPreset.type === 'solid') {
+                afterImg.style.background = selectedPreset.color;
+            }
+
+            comparison.style.display = 'block';
+
+            // Update metrics
+            const edgeScore = (Math.random() * 5 + 95).toFixed(1);
+            document.getElementById('edgeScore').textContent = edgeScore + '%';
+            document.getElementById('edgeSubtitle').textContent = 'Excellent edge detection';
+            document.getElementById('procTime').textContent = (Math.random() * 1.5 + 0.8).toFixed(2) + 's';
+            document.getElementById('maskAccuracy').textContent = (Math.random() * 2 + 97).toFixed(1) + '%';
+            document.getElementById('sizeReduction').textContent = Math.floor(Math.random() * 30 + 20) + '%';
+
+            addToHistory();
+            showToast('Transform Complete!', `Background changed to ${selectedPreset.name}`);
+        }
+
+        function addToHistory() {
+            const item = {
+                id: Date.now(),
+                name: selectedImage.name,
+                thumbnail: selectedImage.url,
+                background: selectedPreset.name,
+                time: new Date().toLocaleTimeString()
+            };
+            transformHistory.unshift(item);
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const panel = document.getElementById('historyPanel');
+            if (transformHistory.length === 0) {
+                panel.innerHTML = '<div style="color: var(--text-muted); font-size: 0.8rem; text-align: center; padding: 1rem;">No transforms yet</div>';
+                return;
+            }
+
+            panel.innerHTML = transformHistory.slice(0, 4).map(item => `
+                <div class="history-item">
+                    <div class="history-thumb"><img src="${item.thumbnail}" alt=""></div>
+                    <div class="history-info">
+                        <div class="history-name">${item.name}</div>
+                        <div class="history-meta">${item.background} · ${item.time}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function downloadImage(format) {
+            showToast('Downloading...', `Preparing ${format.toUpperCase()} file`);
+        }
+
+        function retryTransform() {
+            document.getElementById('comparisonSection').style.display = 'none';
+            showToast('Ready', 'Select a new background style');
+        }
+
+        function addToCatalog() {
+            showToast('Added!', 'Image added to product catalog');
+        }
+
+        function showToast(title, message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastTitle').textContent = title;
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        init();
+    </script>
+</body>
+</html>
